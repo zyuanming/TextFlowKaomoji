@@ -20,15 +20,15 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       VERSION: ${{ inputs.version }}
       RELEASE_DIR: build/release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -48,6 +48,7 @@ jobs:
           printf '%s' "$SIGNING_KEY_PEM" > "$RUNNER_TEMP/kaomoji-private.pem"
           chmod 600 "$RUNNER_TEMP/kaomoji-private.pem"
           openssl pkey -in "$RUNNER_TEMP/kaomoji-private.pem" -pubout -out "$RUNNER_TEMP/kaomoji-public.pem"
+          cmp "$RUNNER_TEMP/kaomoji-public.pem" keys/kaomoji-pack-public-key.pem
       - name: Fetch and compile catalog
         run: |
           python scripts/build_kaomoji_pack.py \
@@ -72,7 +73,7 @@ jobs:
             | tee "$RELEASE_DIR/verification.json"
       - name: Run tests
         run: python -m unittest discover -s tests -v
-      - uses: actions/attest-build-provenance@v3
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             ${{ env.RELEASE_DIR }}/kaomoji-pack.sqlite3.gz
