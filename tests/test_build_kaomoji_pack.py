@@ -1,8 +1,12 @@
 import importlib.util
+import io
+import json
 import sqlite3
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 
 SCRIPT = Path(__file__).parents[1] / "scripts" / "build_kaomoji_pack.py"
@@ -82,6 +86,28 @@ class KaomojiPackTests(unittest.TestCase):
             pack.deterministic_gzip(source, first)
             pack.deterministic_gzip(source, second)
             self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_fetch_page_honors_retry_after_when_rate_limited(self):
+        rate_limit = urllib.error.HTTPError(
+            pack.API_URL,
+            429,
+            "Too Many Requests",
+            {"Retry-After": "2"},
+            None,
+        )
+        response = mock.MagicMock()
+        response.__enter__.return_value = io.BytesIO(
+            json.dumps({"data": [], "pagination": {"total_pages": 1}}).encode()
+        )
+        with mock.patch.object(
+            pack.urllib.request,
+            "urlopen",
+            side_effect=[rate_limit, response],
+        ), mock.patch.object(pack.time, "sleep") as sleep:
+            document = pack.fetch_page(1, 100, "zh")
+
+        self.assertEqual(document["data"], [])
+        sleep.assert_called_once_with(2.0)
 
 
 if __name__ == "__main__":

@@ -53,7 +53,8 @@ jobs:
           python scripts/build_kaomoji_pack.py \
             --output-dir "$RELEASE_DIR" \
             --version "$VERSION" \
-            --database-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/kaomoji-pack.sqlite3.gz"
+            --database-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/kaomoji-pack.sqlite3.gz" \
+            --requests-per-minute 30
       - name: Add pinyin index and sign
         run: |
           python scripts/augment_catalog_pinyin.py \

@@ -67,7 +67,7 @@ def primary_category(raw_categories: Iterable[str]) -> str:
     return "kaomoji.more"
 
 
-def fetch_page(page: int, limit: int, locale: str, retries: int = 4) -> dict[str, Any]:
+def fetch_page(page: int, limit: int, locale: str, retries: int = 8) -> dict[str, Any]:
     query = urllib.parse.urlencode({"page": page, "limit": limit, "locale": locale})
     request = urllib.request.Request(
         API_URL + "?" + query,
@@ -80,10 +80,27 @@ def fetch_page(page: int, limit: int, locale: str, retries: int = 4) -> dict[str
             if not isinstance(document, dict) or not isinstance(document.get("data"), list):
                 raise ValueError("kaomojis.jp returned an invalid document")
             return document
+        except urllib.error.HTTPError as error:
+            if attempt + 1 == retries:
+                raise
+            if error.code == 429:
+                raw_retry_after = error.headers.get("Retry-After")
+                try:
+                    retry_after = float(raw_retry_after) if raw_retry_after else 30.0
+                except ValueError:
+                    retry_after = 30.0
+                wait = max(1.0, retry_after)
+                print(
+                    f"rate limited on page {page}; retrying in {wait:g}s",
+                    flush=True,
+                )
+                time.sleep(wait)
+            else:
+                time.sleep(min(30, 2**attempt))
         except (urllib.error.URLError, TimeoutError, ValueError):
             if attempt + 1 == retries:
                 raise
-            time.sleep(2**attempt)
+            time.sleep(min(30, 2**attempt))
     raise AssertionError("unreachable")
 
 
