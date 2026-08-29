@@ -1,3 +1,9 @@
 {
-  "status": "No public release has been published yet."
+  "attribution": "Powered by kaomojis.jp",
+  "compressedSHA256": "3e15ce7bb2177c9d94bcfd2dcc0f15ea75573e94ed74086c2dcf1aede9131099",
+  "databaseURL": "https://github.com/zyuanming/TextFlowKaomoji/releases/download/v2026.08.29/kaomoji-pack.sqlite3.gz",
+  "itemCount": 56182,
+  "schemaVersion": 2,
+  "signature": "t/5K8AkYtr/2z182GQjx/YRLvo6cnNoif7r5psHF7la3RV7mWCJ1BFgdaGFQEVHKvZtb3qY7zg1A8oCsvMMYCg==",
+  "version": "2026.08.29"
 }
